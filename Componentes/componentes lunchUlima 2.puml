@@ -1,0 +1,127 @@
+@startuml DiagramaComponentesLunchUlima
+skinparam componentStyle uml2
+skinparam backgroundColor #FFFFFF
+left to right direction
+
+'=========================================
+' CLIENTE (FRONTEND)
+'=========================================
+package "Cliente (Frontend)" {
+    component [App LunchULima] as App
+    component [Panel Administrativo] as AdminPanel
+
+    note right of App
+        Interfaz para Alumnos
+        (Ver menús, aforo, comparar)
+    end note
+
+    note right of AdminPanel
+        Gestión de comedores
+        (Staff/Administradores)
+    end note
+}
+
+'=========================================
+' SERVIDOR (BACKEND)
+'=========================================
+package "Servidor (Backend)" {
+
+    component [API Gateway] as API
+
+    '===================================================
+    ' LÓGICA DE NEGOCIO — Ahora dividida por PAQUETES DDD
+    '===================================================
+    package "Lógica de Negocio" {
+
+        '--------------------------------------------
+        package "Gestor de Usuarios (Auth)" {
+            component "Presentación"     as Auth_P
+            component "Aplicación"       as Auth_A
+            component "Dominio"          as Auth_D
+            component "Infraestructura"  as Auth_I
+        }
+
+        '--------------------------------------------
+        package "Gestor de Comedores (Menús y Aforo)" {
+            component "Presentación"     as Din_P 
+            component "Aplicación"       as Din_A 
+            component "Dominio"          as Din_D 
+            component "Infraestructura"  as Din_I 
+        }
+
+        '--------------------------------------------
+        package "Motor de Recomendaciones" {
+            component "Presentación"     as Rec_P 
+            component "Aplicación"       as Rec_A 
+            component "Dominio"          as Rec_D 
+            component "Infraestructura"  as Rec_I 
+        }
+
+        '--------------------------------------------
+        package "Gestor de Notificaciones" {
+            component "Presentación"     as Not_P 
+            component "Aplicación"       as Not_A 
+            component "Dominio"          as Not_D 
+            component "Infraestructura"  as Not_I 
+        }
+    }
+}
+
+'=========================================
+' BASE DE DATOS
+'=========================================
+database "Base de Datos\nLunchULima" as DB
+
+'=========================================
+' SERVICIOS EXTERNOS
+'=========================================
+package "Servicios Externos" {
+    component [API Universidad] as UniAPI
+    component [Planes de Pagos] as PaymentAPI
+    component [Servicio de Mapas] as MapsAPI
+}
+
+'=========================================
+' RELACIONES (manteniendo tus originales)
+'=========================================
+
+' FRONTEND → API
+App ..> API : HTTPS / JSON
+AdminPanel ..> API : HTTPS / JSON
+
+' API → Capas de Presentación (cada módulo)
+API --> Auth_P
+API --> Din_P
+API --> Rec_P
+API --> Not_P
+
+' Presentacion -> Aplicacion
+Auth_P --> Auth_A
+Din_P  --> Din_A
+Rec_P  --> Rec_A
+Not_P  --> Not_A
+
+' Aplicación → Dominio
+Auth_A --> Auth_D
+Din_A  --> Din_D
+Rec_A  --> Rec_D
+Not_A  --> Not_D
+
+' Dominio -> Infraestructura
+Auth_D --> Auth_I
+Din_D  --> Din_I
+Rec_D  --> Rec_I
+Not_D  --> Not_I
+
+' Infraestructura → Base de Datos
+Auth_I --> DB
+Din_I  --> DB
+Rec_I  --> DB
+Not_I  --> DB
+
+' Integraciones Externas
+Auth_I ..> UniAPI      : Valida Credenciales Ulima
+Din_I  ..> PaymentAPI  : Procesa Transacciones
+App    ..> MapsAPI     : Visualización Ubicación
+
+@enduml

@@ -1,0 +1,52 @@
+@startuml DiagramaComponentesLunchULima
+skinparam componentStyle uml2
+skinparam backgroundColor #FFFFFF
+left to right direction
+
+package "Cliente (Frontend)" {
+    component [App LunchULima] as App
+    component [Panel Administrativo] as AdminPanel
+    note right of App : Interfaz para Alumnos\n(Ver menús, aforo, comparar)
+    note right of AdminPanel : Gestión de comedores\n(Staff/Administradores)
+}
+
+package "Servidor (Backend)" {
+    component [API Gateway] as API
+    
+    package "Lógica de Negocio" {
+        component [Gestor de Usuarios\n(Auth)] as AuthMgr
+        component [Gestor de Comedores\n(Menús y Aforo)] as DiningMgr
+        component [Motor de Recomendaciones] as RecomEngine
+        component [Gestor de Notificaciones] as NotifMgr
+    }
+}
+
+database "Base de Datos\nLunchULima" as DB
+
+package "Servicios Externos" {
+    component [API Universidad] as UniAPI
+    component [Planes de Pagos] as PaymentAPI
+    component [Servicio de Mapas] as MapsAPI
+}
+
+' Relaciones Frontend - Backend
+App ..> API : HTTPS / JSON
+AdminPanel ..> API : HTTPS / JSON
+
+' Relaciones Internas Backend
+API --> AuthMgr
+API --> DiningMgr
+API --> RecomEngine
+API --> NotifMgr
+
+' Conexiones a Datos
+DiningMgr --> DB : SQL/NoSQL
+AuthMgr --> DB
+RecomEngine --> DB
+
+' Integraciones Externas
+AuthMgr ..> UniAPI : Valida Credenciales Ulima
+DiningMgr ..> PaymentAPI : Procesa Transacciones
+App ..> MapsAPI : Visualización Ubicación
+
+@enduml

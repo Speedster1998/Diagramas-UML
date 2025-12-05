@@ -1,0 +1,49 @@
+@startuml ""
+scale 1.3
+top to bottom direction
+skinparam usecase {
+  BackgroundColor #FFF9C4
+  BorderColor #7A1631
+}
+skinparam actor {
+  BackgroundColor #FFF9C4
+  BorderColor #7A1631
+}
+skinparam Arrow {
+  Color #7A1631
+}
+skinparam rectangle {
+  BorderColor #00B050
+}
+
+actor "Cliente" as Cliente
+actor "Base de datos" as BaseDatos
+actor "Servidor LunchULima" as Servidor
+actor "Administrador del comedor" as AdminComedor
+
+rectangle "Sistema LunchULima" {
+    usecase "Buscar asiento disponible" as CU1
+    usecase "Seleccionar asiento" as CU2
+    usecase "Validar disponibilidad" as CU3
+    usecase "Registrar reserva" as CU4
+    usecase "Confirmar reserva" as CU5
+    usecase "Actualizar estado del asiento" as CU6
+    usecase "Sincronizar datos con servidor" as CU7
+}
+
+' Relaciones con actores
+Cliente --> CU1
+Cliente --> CU2
+Cliente --> CU5
+
+CU2 --> CU3 : <<include>>
+CU3 --> CU4 : <<include>>
+CU4 --> CU5 : <<include>>
+CU4 --> CU6 : <<include>>
+CU6 --> CU7 : <<include>>
+
+CU4 --> BaseDatos : guarda los datos
+CU6 --> Servidor : sincroniza
+Servidor --> AdminComedor : notifica
+
+@enduml
